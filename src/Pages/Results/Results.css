@@ -1,0 +1,154 @@
+.results-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.results-actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.results-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 2rem;
+}
+
+.section-title {
+  font-size: 1.25rem;
+  color: var(--text-main);
+  margin-bottom: 1.5rem;
+}
+
+.clos-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.plos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+/* New PLO Details Styles */
+.plo-details {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.plo-details-card {
+  background-color: white;
+  border-radius: 8px;
+  padding: 25px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-left: 5px solid #2196f3;
+}
+
+.plo-header-section h3 {
+  font-size: 20px;
+  color: #333;
+  margin: 0 0 10px 0;
+  font-weight: bold;
+}
+
+.plo-title {
+  color: #666;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.plo-coverage-section {
+  margin: 20px 0;
+  padding: 15px 0;
+  border-top: 1px solid #eee;
+  border-bottom: 1px solid #eee;
+}
+
+.coverage-label {
+  font-size: 13px;
+  color: #999;
+  margin: 0 0 10px 0;
+  font-weight: 600;
+}
+
+.coverage-bar {
+  width: 100%;
+  height: 12px;
+  background-color: #e0e0e0;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.coverage-fill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.3s ease;
+}
+
+.coverage-percentage {
+  font-weight: bold;
+  font-size: 16px;
+  color: #333;
+  margin: 0;
+}
+
+.associated-clos {
+  margin-top: 20px;
+}
+
+.associated-label {
+  font-size: 13px;
+  color: #999;
+  margin: 0 0 12px 0;
+  font-weight: 600;
+}
+
+.clo-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.clo-item {
+  background-color: #f5f5f5;
+  padding: 12px;
+  margin-bottom: 10px;
+  border-radius: 4px;
+  border-left: 3px solid #2196f3;
+  font-size: 13px;
+  color: #555;
+  line-height: 1.5;
+}
+
+.clo-item strong {
+  color: #333;
+}
+
+.no-clos {
+  color: #999;
+  font-style: italic;
+  margin: 0;
+  padding: 12px;
+  background-color: #f5f5f5;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+@media (max-width: 1024px) {
+  .results-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .plos-grid {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  }
+}

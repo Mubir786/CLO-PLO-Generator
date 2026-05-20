@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+python-multipart
+pypdf2
+google-generativeai
+python-dotenv
+pydantic
+sqlalchemy
+passlib[bcrypt]
+PyJWT
+bcrypt==3.2.2
+python-docx
+Pillow
+psycopg2-binary

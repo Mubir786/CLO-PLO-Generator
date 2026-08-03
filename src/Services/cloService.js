@@ -68,6 +68,40 @@ export const generateCLOs = async (fileData) => {
   }
 };
 
+export const generateCLOsFromCourse = async (courseName, industryContext) => {
+  try {
+    const token = localStorage.getItem('token');
+    const headers = {
+      'Content-Type': 'application/json',
+    };
+    
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    const response = await fetch(`${API_URL}/generate_course_syllabus`, {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify({
+        course_name: courseName,
+        industry_context: industryContext
+      }),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.detail || 'Failed to generate course syllabus and CLOs');
+    }
+
+    const data = await response.json();
+    cachedCLOs = data; // Cache the whole course data object (projects, syllabus, clos)
+    return data;
+  } catch (error) {
+    console.error("API Error generating course syllabus:", error);
+    throw error;
+  }
+};
+
 export const getCLOs = async () => {
   return new Promise((resolve) => {
     setTimeout(() => {

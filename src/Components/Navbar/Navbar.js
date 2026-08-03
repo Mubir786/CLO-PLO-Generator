@@ -1,19 +1,27 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, User } from 'lucide-react';
+import { BookOpen, User, Menu } from 'lucide-react';
 import { useAuth } from '../../Context/AuthContext';
 import './Navbar.css';
 
-const Navbar = () => {
+const Navbar = ({ onMenuToggle }) => {
   const { user } = useAuth();
 
   return (
     <nav className="navbar">
-      <div className="navbar-brand">
-        <Link to="/" className="navbar-logo">
-          <BookOpen size={28} className="logo-icon" />
-          <span>CLO & PLO Gen</span>
-        </Link>
+      <div className="navbar-left">
+        {/* Hamburger button — visible only on mobile */}
+        {onMenuToggle && (
+          <button className="hamburger-btn" onClick={onMenuToggle} aria-label="Toggle menu">
+            <Menu size={24} />
+          </button>
+        )}
+        <div className="navbar-brand">
+          <Link to="/" className="navbar-logo">
+            <BookOpen size={28} className="logo-icon" />
+            <span>CLO &amp; PLO Gen</span>
+          </Link>
+        </div>
       </div>
       
       <div className="navbar-menu">

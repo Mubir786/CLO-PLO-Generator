@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Outlet, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './Context/AuthContext';
 import './App.css';
@@ -26,12 +26,17 @@ const ProtectedRoute = ({ children }) => {
 
 // Layout wrapper for authenticated pages
 const AppLayout = () => {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const handleMenuToggle = () => setSidebarOpen(prev => !prev);
+  const handleSidebarClose = () => setSidebarOpen(false);
+
   return (
     <ProtectedRoute>
       <div className="app-container">
-        <Sidebar />
+        <Sidebar isOpen={sidebarOpen} onClose={handleSidebarClose} />
         <div className="main-content">
-          <Navbar />
+          <Navbar onMenuToggle={handleMenuToggle} />
           <Outlet />
         </div>
       </div>

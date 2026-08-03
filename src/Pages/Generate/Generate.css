@@ -40,7 +40,9 @@
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .step-container {
@@ -79,4 +81,16 @@
 .process-step.completed {
   opacity: 0.8;
   color: var(--success);
+}
+
+/* ── Mobile Responsive ───────────────────────────── */
+@media (max-width: 480px) {
+  .generate-container {
+    padding: 1.25rem;
+    min-height: calc(100vh - 64px);
+  }
+
+  .processing-card {
+    padding: 2rem 1.25rem;
+  }
 }

@@ -164,6 +164,7 @@ a:hover {
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
+  min-width: 0;
 }
 
 .page-container {
@@ -172,4 +173,29 @@ a:hover {
   max-width: 1200px;
   margin: 0 auto;
   width: 100%;
+}
+
+/* ── Global Mobile Responsive ────────────────────── */
+@media (max-width: 768px) {
+  h1 { font-size: 1.75rem; }
+  h2 { font-size: 1.5rem; }
+  h3 { font-size: 1.25rem; }
+
+  .page-container {
+    padding: 1.25rem 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  h1 { font-size: 1.5rem; }
+  h2 { font-size: 1.25rem; }
+
+  .page-container {
+    padding: 1rem 0.75rem;
+  }
+
+  .btn {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+  }
 }

@@ -1,46 +1,56 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import Navbar from '../../Components/Navbar/Navbar';
-import Sidebar from '../../Components/Sidebar/Sidebar';
-import { generateCLOs } from '../../Services/cloService';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { generateCLOsFromCourse } from '../../Services/cloService';
+import { Cpu, BookOpen, Compass, Layers, Sparkles } from 'lucide-react';
 import './Generate.css';
 
 const Generate = () => {
-  const [isLoading, setIsLoading] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [error, setError] = useState(null);
   const navigate = useNavigate();
+  const location = useLocation();
+  
+  // Get course variables from route state or fallback to sessionStorage
+  const courseName = location.state?.courseName || sessionStorage.getItem('courseName');
+  const industry = location.state?.industry || sessionStorage.getItem('industryContext');
+  
+  const [step, setStep] = useState(0);
+  const [error, setError] = useState(null);
+  
+  const steps = [
+    { text: "Analyzing course scope & requirements...", icon: <BookOpen size={24} /> },
+    { text: "Searching industry-showcasing projects...", icon: <Compass size={24} /> },
+    { text: "Generating curriculum syllabus...", icon: <Layers size={24} /> },
+    { text: "Determining Course Learning Outcomes...", icon: <Cpu size={24} /> },
+    { text: "Mapping outcomes to program standards...", icon: <Sparkles size={24} /> }
+  ];
 
   useEffect(() => {
-    const uploadedFileData = sessionStorage.getItem('uploadedFile');
-    const uploadedFile = window.uploadedFile;
-
-    if (!uploadedFileData || !uploadedFile) {
-      navigate('/upload');
+    if (!courseName) {
+      setError("No course specified. Please enter a course title first.");
       return;
     }
 
-    const generateCLOsFromFile = async () => {
-      setIsLoading(true);
-      setError(null);
+    // Progress through steps visually
+    const interval = setInterval(() => {
+      setStep((prev) => (prev < steps.length - 1 ? prev + 1 : prev));
+    }, 1800); // Progress matches backend/AI speed
+
+    // Actual API call
+    const processData = async () => {
       try {
-        // Simulate progress updates while calling the backend
-        const progressInterval = setInterval(() => {
-          setProgress(prev => Math.min(prev + 10, 85));
-        }, 400);
-
-        // Call the backend API with the actual File object
-        const results = await generateCLOs(uploadedFile);
+        const data = await generateCLOsFromCourse(courseName, industry || 'Outerspace Industries');
+        clearInterval(interval);
+        setStep(4);
         
-        clearInterval(progressInterval);
-        setProgress(95);
-
-        // Transform results to match frontend format
+        // Save transformed outcomes in session storage for compatibility
         const transformedResults = {
-          clos: results.map(clo => ({
+          courseName: data.courseName,
+          industry: data.industry,
+          projects: data.projects,
+          syllabus: data.syllabus,
+          clos: data.clos.map(clo => ({
             id: clo.id,
             description: clo.description,
-            bloomLevel: getBoomLevelNumber(clo.bloomLevel),
+            bloomLevel: getBloomLevelNumber(clo.bloomLevel),
             mappedPLOs: clo.mappedPLOs
           })),
           plos: [
@@ -49,68 +59,61 @@ const Generate = () => {
             { id: 'PLO3', name: 'PLO 3', coverage: Math.floor(Math.random() * 40 + 60) }
           ]
         };
-
         sessionStorage.setItem('cloResults', JSON.stringify(transformedResults));
-        setProgress(100);
         
-        // Small delay before navigating for better UX
-        setTimeout(() => {
-          navigate('/results');
-        }, 500);
-      } catch (err) {
-        console.error('Error generating CLOs:', err);
-        clearInterval();
-        setError(err.message || 'Failed to generate CLOs. Please try again.');
-        setIsLoading(false);
-        setProgress(0);
+        setTimeout(() => navigate('/results', { state: { generatedClos: transformedResults } }), 500);
+      } catch (error) {
+        console.error("Failed to generate course and outcomes:", error);
+        setError(error.message || "Failed to generate course content and learning outcomes.");
+        clearInterval(interval);
       }
     };
 
-    generateCLOsFromFile();
-  }, [navigate]);
+    processData();
 
-  const getBoomLevelNumber = (level) => {
+    return () => clearInterval(interval);
+  }, [navigate, courseName, industry, steps.length]);
+
+  const getBloomLevelNumber = (level) => {
     const levels = { 'Remember': 1, 'Understand': 2, 'Apply': 3, 'Analyze': 4, 'Evaluate': 5, 'Create': 6 };
     return levels[level] || 2;
   };
 
   return (
-    <div className="generate-page">
-      <Navbar />
-      <div className="generate-container">
-        <Sidebar />
-        <div className="generate-content">
-          <div className="generate-card">
-            <h1>Extracting CLOs</h1>
-            <div className="loading-spinner">
-              <div className="spinner"></div>
-            </div>
-            <p>Processing your document...</p>
-            {error ? (
-              <div className="error-message">
-                <p style={{ color: '#d32f2f', marginTop: '20px' }}>❌ {error}</p>
-                <button 
-                  className="btn btn-primary" 
-                  onClick={() => {
-                    window.uploadedFile = null;
-                    sessionStorage.removeItem('uploadedFile');
-                    navigate('/upload');
-                  }}
-                  style={{ marginTop: '20px' }}
-                >
-                  Back to Upload
-                </button>
-              </div>
-            ) : (
-              <>
-                <div className="progress-bar">
-                  <div className="progress-fill" style={{ width: `${progress}%` }}></div>
-                </div>
-                <p className="progress-text">{progress}%</p>
-              </>
-            )}
+    <div className="generate-container">
+      <div className="processing-card">
+        {error ? (
+          <div className="text-center">
+            <h2 className="mb-4" style={{ color: 'var(--danger)' }}>Error</h2>
+            <p>{error}</p>
+            <button className="btn btn-primary mt-4" onClick={() => navigate('/upload')}>Go Back</button>
           </div>
-        </div>
+        ) : (
+          <>
+            <div className="loader-ring">
+              <div className="loader-ring-inner"></div>
+            </div>
+            
+            <h2 className="mt-4 mb-4 text-center">Designing Your Course</h2>
+            <p className="text-muted text-center" style={{ marginTop: '-10px', marginBottom: '30px' }}>
+              Building syllabus for <strong>{courseName}</strong> aligned with the <strong>{industry}</strong> domain
+            </p>
+            
+            <div className="step-container">
+              {steps.map((s, index) => (
+                <div 
+                  key={index} 
+                  className={`process-step ${index === step ? 'active' : ''} ${index < step ? 'completed' : ''}`}
+                >
+                  <div className="step-icon">
+                    {s.icon}
+                  </div>
+                  <span>{s.text}</span>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
